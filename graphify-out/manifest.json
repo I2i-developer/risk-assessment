@@ -65,8 +65,8 @@
     "semantic_hash": ""
   },
   "src/model.js": {
-    "mtime": 1796041302.253469,
-    "ast_hash": "ff5c7d113aa24daa0e7bcd031b59ef5c",
+    "mtime": 1796041982.6248019,
+    "ast_hash": "462d472f38c2a40a03abae46321d5e3b",
     "semantic_hash": ""
   },
   "src/sheets.js": {
@@ -90,8 +90,8 @@
     "semantic_hash": ""
   },
   "tests/sheets.test.js": {
-    "mtime": 1796041386.808072,
-    "ast_hash": "377ef982c851e9f502558cc7e227b24f",
+    "mtime": 1796042017.078663,
+    "ast_hash": "cecd1550f8df5b7e1b7eb97b536c832e",
     "semantic_hash": ""
   },
   "tests/vercel.test.js": {

@@ -35,10 +35,10 @@ export const QUESTIONS = [
     heading: 'Response to market falls',
     exportHeader: 'Q4.Reaction to 20% Portfolio Fall',
     options: [
-      o('Cut losses immediately and liquidate all investments. Capital preservation is paramount', 1),
+      o('Cut losses immediately and liquidate all investments. Capital preservation is paramount.', 1),
       o('I would be worried, but would give my investments a little more time.', 2),
-      o('I will be ok with volatility and accept decline in portfolio value as a part of investing. I would keep my investments as they are', 3),
-      o('I would add to my investments. I am confident about my investments and will not be worried by notional losses', 4),
+      o('I will be ok with volatility and accept decline in portfolio value as a part of investing. I would keep my investments as they are.', 3),
+      o('I would add to my investments. I am confident about my investments and will not be worried by notional losses.', 4),
     ],
   },
   {
@@ -59,7 +59,7 @@ export const QUESTIONS = [
     options: [
       o('I would invest in something that offered moderate current income and which is conservative.', 1),
       o('I would invest in something that offered high current income with a moderate amount of risk.', 2),
-      o('I would invest in something that offered high total return (current income plus capital appreciation) with a moderately high amount of risk.', 3),
+      o('I would invest in something that offered high total return with a moderately high amount of risk..', 3),
       o('I would invest in something that offered substantial capital appreciation even though it has a high amount of risk.', 4),
     ],
   },

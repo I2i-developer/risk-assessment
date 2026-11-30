@@ -77,7 +77,7 @@ var I2I_CONFIG = {
     ],
     [
       {
-        "label": "Cut losses immediately and liquidate all investments. Capital preservation is paramount",
+        "label": "Cut losses immediately and liquidate all investments. Capital preservation is paramount.",
         "score": 1
       },
       {
@@ -85,11 +85,11 @@ var I2I_CONFIG = {
         "score": 2
       },
       {
-        "label": "I will be ok with volatility and accept decline in portfolio value as a part of investing. I would keep my investments as they are",
+        "label": "I will be ok with volatility and accept decline in portfolio value as a part of investing. I would keep my investments as they are.",
         "score": 3
       },
       {
-        "label": "I would add to my investments. I am confident about my investments and will not be worried by notional losses",
+        "label": "I would add to my investments. I am confident about my investments and will not be worried by notional losses.",
         "score": 4
       }
     ],
@@ -121,7 +121,7 @@ var I2I_CONFIG = {
         "score": 2
       },
       {
-        "label": "I would invest in something that offered high total return (current income plus capital appreciation) with a moderately high amount of risk.",
+        "label": "I would invest in something that offered high total return with a moderately high amount of risk..",
         "score": 3
       },
       {
@@ -162,10 +162,19 @@ var I2I_PREVIOUS_ANSWER_TEXT = [
   ['I expect my income to increase at a high rate', 'I expect my income to remain steady', 'I do not have a fixed monthly income', 'I am retired and/or do not have a source of income'],
   ['Less than 1 year', 'From 1–3 years', 'Between 3–5 years', 'More than 5 years'],
   [
-    'Sell all my investments: Cut losses immediately. Capital preservation is paramount.',
+    [
+      'Sell all my investments: Cut losses immediately. Capital preservation is paramount.',
+      'Cut losses immediately and liquidate all investments. Capital preservation is paramount',
+    ],
     'Feel worried, but wait a little longer: Give my investments a little more time.',
-    'Keep my investments as they are: Accept volatility and a decline in value as part of investing.',
-    'Add to my investments: Remain confident despite notional losses.',
+    [
+      'Keep my investments as they are: Accept volatility and a decline in value as part of investing.',
+      'I will be ok with volatility and accept decline in portfolio value as a part of investing. I would keep my investments as they are',
+    ],
+    [
+      'Add to my investments: Remain confident despite notional losses.',
+      'I would add to my investments. I am confident about my investments and will not be worried by notional losses',
+    ],
   ],
   [
     'Limited: Little or no knowledge beyond savings accounts and fixed deposits.',
@@ -176,7 +185,10 @@ var I2I_PREVIOUS_ANSWER_TEXT = [
   [
     'Conservative income: Moderate current income with a conservative approach.',
     'Income with moderate risk: High current income with a moderate amount of risk.',
-    'Growth with moderately high risk: High total return through income and capital appreciation.',
+    [
+      'Growth with moderately high risk: High total return through income and capital appreciation.',
+      'I would invest in something that offered high total return (current income plus capital appreciation) with a moderately high amount of risk.',
+    ],
     'Capital appreciation with high risk: Substantial capital appreciation with a high amount of risk.',
   ],
 ];
@@ -254,7 +266,7 @@ function doPost(e) {
           // The question columns begin immediately after the email column.
           var questionIndex = i - I2I_CONFIG.emailColumn;
           var previousOptions = I2I_PREVIOUS_ANSWER_TEXT[questionIndex];
-          return !!previousOptions && storedText === previousOptions[record.answers[questionIndex]];
+          return !!previousOptions && [].concat(previousOptions[record.answers[questionIndex]]).includes(storedText);
         });
         if (!same) return i2iJson_({status:'error',code:'CONFLICT'});
         return i2iJson_(i2iResult_({assessmentId:record.id,row:match.getRow(),duplicate:true}));
