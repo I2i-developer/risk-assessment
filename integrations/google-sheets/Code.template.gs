@@ -1,5 +1,30 @@
 // Paste the generated Code.gs (not this template) into the sheet's Apps Script project.
 
+// Previously saved rows use these labels. Match them only when retrying a saved assessment.
+var I2I_PREVIOUS_ANSWER_TEXT = [
+  ['Below 30 years', '30–45 years', '45–60 years', 'Above 60 years'],
+  ['I expect my income to increase at a high rate', 'I expect my income to remain steady', 'I do not have a fixed monthly income', 'I am retired and/or do not have a source of income'],
+  ['Less than 1 year', 'From 1–3 years', 'Between 3–5 years', 'More than 5 years'],
+  [
+    'Sell all my investments: Cut losses immediately. Capital preservation is paramount.',
+    'Feel worried, but wait a little longer: Give my investments a little more time.',
+    'Keep my investments as they are: Accept volatility and a decline in value as part of investing.',
+    'Add to my investments: Remain confident despite notional losses.',
+  ],
+  [
+    'Limited: Little or no knowledge beyond savings accounts and fixed deposits.',
+    'Moderate: Understand products beyond traditional investments and their risks.',
+    'Advanced: Understand various financial products and invest regularly.',
+    'Extensive: An active, experienced investor comfortable making investment decisions.',
+  ],
+  [
+    'Conservative income: Moderate current income with a conservative approach.',
+    'Income with moderate risk: High current income with a moderate amount of risk.',
+    'Growth with moderately high risk: High total return through income and capital appreciation.',
+    'Capital appreciation with high risk: Substantial capital appreciation with a high amount of risk.',
+  ],
+];
+
 function setupRiskProfiler() {
   var secret = PropertiesService.getScriptProperties().getProperty('RISK_PROFILER_SECRET');
   if (!secret || secret.length < 32) throw new Error('Set RISK_PROFILER_SECRET in Project Settings > Script properties first.');
@@ -68,7 +93,12 @@ function doPost(e) {
             var email = String(value).replace(/^'/, '');
             return email === record.client.email || email === i2iMaskEmail_(record.client.email);
           }
-          return String(value).replace(/^'/, '') === String(expectedValues[i]).replace(/^'/, '');
+          var storedText = String(value).replace(/^'/, '');
+          if (storedText === String(expectedValues[i]).replace(/^'/, '')) return true;
+          // The question columns begin immediately after the email column.
+          var questionIndex = i - I2I_CONFIG.emailColumn;
+          var previousOptions = I2I_PREVIOUS_ANSWER_TEXT[questionIndex];
+          return !!previousOptions && storedText === previousOptions[record.answers[questionIndex]];
         });
         if (!same) return i2iJson_({status:'error',code:'CONFLICT'});
         return i2iJson_(i2iResult_({assessmentId:record.id,row:match.getRow(),duplicate:true}));
@@ -120,7 +150,7 @@ function i2iValidate_(r) {
     var option = I2I_CONFIG.questions[i][a];
     if (!Number.isInteger(a) || !option) throw new Error('INVALID_RECORD');
     score += option.score;
-    return option.label + (option.detail ? ': ' + option.detail : '');
+    return option.label;
   });
   var band = I2I_CONFIG.bands.filter(function(b) { return score >= b.min && score <= b.max; })[0];
   var date = new Date(r.completedAt);

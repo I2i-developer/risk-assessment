@@ -106,6 +106,26 @@ test('Apps Script maps all 13 sheet columns and deduplicates after onboarding is
  assert.equal(h.table[1][2],'01-Nov-2026');
 });
 
+test('Apps Script recognizes retries for assessments saved with the previous answer wording',async()=>{
+ const now=new Date('2026-11-30T09:00:00Z');
+ const validated=validateAssessment({...record,answers:[1,3,1,3,3,3],score:18},now);
+ const previousAnswers=[
+   '30–45 years', 'I am retired and/or do not have a source of income', 'From 1–3 years',
+   'Add to my investments: Remain confident despite notional losses.',
+   'Extensive: An active, experienced investor comfortable making investment decisions.',
+   'Capital appreciation with high risk: Substantial capital appreciation with a high amount of risk.',
+ ];
+ const existing=[1,record.client.name,'',validated.dateSerial,'ex*****@example.com',...previousAnswers,18,'Aggressive',record.id];
+ const h=await scriptHarness({rows:[existing]});
+ const retry=await h.invoke({action:'append',record:validated});
+ assert.equal(retry.duplicate,true);
+ assert.equal(retry.row,2);
+ const different=validateAssessment({...record,answers:[1,3,2,2,3,3],score:18},now);
+ assert.equal((await h.invoke({action:'append',record:different})).code,'CONFLICT');
+ assert.deepEqual(h.table[1],existing);
+ assert.equal(h.writes,0);
+});
+
 test('Apps Script setup masks existing emails, formats dates, preserves other fields and hides the ID',async()=>{
  const existing=[7,'Existing Investor','01-Nov-2026','15-Nov-2026','existing@example.com',...Array(6).fill('Existing answer'),12,'Moderate'];
  const h=await scriptHarness({idColumn:false,rows:[existing]});

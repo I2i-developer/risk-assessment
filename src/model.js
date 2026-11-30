@@ -5,14 +5,64 @@ export const BANDS = [
   { name: 'Moderate - Aggressive', min: 13, max: 17, color: '#d6a34c', description: 'You are comfortable with meaningful market fluctuations and seek a balance of growth and stability.', focus: 'A balance of growth and stability', categories: ['Diversified hybrid funds', 'Diversified equity funds'] },
   { name: 'Aggressive', min: 18, max: 24, color: '#d47654', description: 'You can accept substantial fluctuations and potential capital losses in pursuit of growth over a long investment horizon.', focus: 'Long-term capital growth', categories: ['Diversified equity funds', 'Broad-market equity index funds'] },
 ];
-const o = (label, score, detail = '') => ({ label, score, detail });
+const o = (label, score) => ({ label, score });
 export const QUESTIONS = [
-  { title: 'Which age group do you belong to?', heading: 'Age group', exportHeader: 'Q1. Age Group', hint: 'Your life stage helps us understand your capacity to take investment risk. At age 45, select 45–60 years. For a minor’s investment, contact the distributor for a guardian assessment.', icon: 'user-round', options: [o('Below 30 years',4),o('30–45 years',3),o('45–60 years',2),o('Above 60 years',1)] },
-  { title: 'What best describes your income?', heading: 'Income outlook', exportHeader: 'Q2.What best describes your income levels?', hint: 'Think about the stability and expected direction of your income.', icon: 'wallet', options: [o('I expect my income to increase at a high rate',4),o('I expect my income to remain steady',3),o('I do not have a fixed monthly income',2),o('I am retired and/or do not have a source of income',1)] },
-  { title: 'How long do you plan to stay invested?', heading: 'Investment horizon', exportHeader: 'Q3.Investment Horizon', hint: 'Choose when you expect to need the money for this investment goal.', icon: 'calendar-days', options: [o('Less than 1 year',1),o('From 1–3 years',2),o('Between 3–5 years',3),o('More than 5 years',4)] },
-  { title: 'What would you do if your portfolio fell 20%?', heading: 'Response to market falls', exportHeader: 'Q4.Reaction to 20% Portfolio Fall', hint: 'Imagine ₹1,00,000 falling to ₹80,000. Choose the response closest to how you would actually feel.', icon: 'chart-no-axes-combined', options: [o('Sell all my investments',1,'Cut losses immediately. Capital preservation is paramount.'),o('Feel worried, but wait a little longer',2,'Give my investments a little more time.'),o('Keep my investments as they are',3,'Accept volatility and a decline in value as part of investing.'),o('Add to my investments',4,'Remain confident despite notional losses.')] },
-  { title: 'How familiar are you with investments?', heading: 'Investment knowledge', exportHeader: 'Q5.Your investment knowledge is best described as', hint: 'There are no right or wrong answers. An honest response makes the assessment more useful.', icon: 'book-open', options: [o('Limited',1,'Little or no knowledge beyond savings accounts and fixed deposits.'),o('Moderate',2,'Understand products beyond traditional investments and their risks.'),o('Advanced',3,'Understand various financial products and invest regularly.'),o('Extensive',4,'An active, experienced investor comfortable making investment decisions.')] },
-  { title: 'How would you invest a lump sum?', heading: 'Investment preference', exportHeader: 'Q6. If you receive a lump sum amount of money. How would you invest it?', hint: 'Consider the trade-off between potential returns and the risk of losing capital.', icon: 'sprout', options: [o('Conservative income',1,'Moderate current income with a conservative approach.'),o('Income with moderate risk',2,'High current income with a moderate amount of risk.'),o('Growth with moderately high risk',3,'High total return through income and capital appreciation.'),o('Capital appreciation with high risk',4,'Substantial capital appreciation with a high amount of risk.')] },
+  {
+    title: 'Age Group',
+    heading: 'Age group',
+    exportHeader: 'Q1. Age Group',
+    options: [o('Below 30 years', 4), o('30-45 Years', 3), o('45-60 Years', 2), o('Above 60', 1)],
+  },
+  {
+    title: 'What best describes your income levels?',
+    heading: 'Income outlook',
+    exportHeader: 'Q2.What best describes your income levels?',
+    options: [
+      o('I expect my income to increase at a high rate', 4),
+      o('I expect my income to remain steady', 3),
+      o('I do not have a fixed monthly income', 2),
+      o('I am retired and /or do not have a source of income', 1),
+    ],
+  },
+  {
+    title: 'Investment Horizon',
+    heading: 'Investment horizon',
+    exportHeader: 'Q3.Investment Horizon',
+    options: [o('Less than 1 year', 1), o('From 1-3 years', 2), o('Between 3-5 years', 3), o('More than 5 years', 4)],
+  },
+  {
+    title: 'Reaction to 20% Portfolio Fall',
+    heading: 'Response to market falls',
+    exportHeader: 'Q4.Reaction to 20% Portfolio Fall',
+    options: [
+      o('Cut losses immediately and liquidate all investments. Capital preservation is paramount', 1),
+      o('I would be worried, but would give my investments a little more time.', 2),
+      o('I will be ok with volatility and accept decline in portfolio value as a part of investing. I would keep my investments as they are', 3),
+      o('I would add to my investments. I am confident about my investments and will not be worried by notional losses', 4),
+    ],
+  },
+  {
+    title: 'Your investment knowledge is best described as',
+    heading: 'Investment knowledge',
+    exportHeader: 'Q5.Your investment knowledge is best described as',
+    options: [
+      o('Limited: I have little/no investment knowledge beyond traditional bank savings accounts and fixed deposits.', 1),
+      o('Moderate: I have knowledge and understanding of financial products beyond traditional investments and am aware of related risks.', 2),
+      o('Advanced: I have sufficient understanding of various financial products and am a regular investor.', 3),
+      o('Extensive: I have extensive knowledge and understanding of investment products, and am an active and experienced investor comfortable making my own investment decisions.', 4),
+    ],
+  },
+  {
+    title: 'If you receive a lump sum amount of money. How would you invest it?',
+    heading: 'Investment preference',
+    exportHeader: 'Q6. If you receive a lump sum amount of money. How would you invest it?',
+    options: [
+      o('I would invest in something that offered moderate current income and which is conservative.', 1),
+      o('I would invest in something that offered high current income with a moderate amount of risk.', 2),
+      o('I would invest in something that offered high total return (current income plus capital appreciation) with a moderately high amount of risk.', 3),
+      o('I would invest in something that offered substantial capital appreciation even though it has a high amount of risk.', 4),
+    ],
+  },
 ];
 export const HEADERS = ['SNO','FULL NAME','DATE','EMAIL ID',...QUESTIONS.map(q=>q.exportHeader),'SCORE','Profile'];
 export const RISK_LEVELS = ['Low','Low to Moderate','Moderate','Moderately High','High','Very High'];
@@ -43,7 +93,7 @@ export function indiaDate(date=new Date()) {
   return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(date);
 }
 export function excelDate(isoDate) { return (Date.parse(isoDate+'T00:00:00Z')-Date.UTC(1899,11,30))/86400000; }
-export function answerText(i,a) { const x=QUESTIONS[i].options[a];return x.label+(x.detail?': '+x.detail:''); }
+export function answerText(i,a) { return QUESTIONS[i].options[a].label; }
 export function exportRow(record,serial=1) { return [serial,record.client.name,excelDate(record.assessedDate),record.client.email,...record.answers.map((a,i)=>answerText(i,a)),record.score,record.profile]; }
 export function validateCatalogue(raw) {
   if (!Array.isArray(raw)||raw.length>150) throw new Error('Use a JSON array containing at most 150 schemes.');

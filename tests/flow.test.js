@@ -28,6 +28,11 @@ test('six submitted questions lead directly to profile, categories and a downloa
   const answers=[0,0,3,3,3,3];
   for(let i=0;i<answers.length;i++){
     assert.match(app.innerHTML,new RegExp(`Question <strong>${i+1}</strong> of 6`));
+    assert.ok(app.innerHTML.includes(`<h2>${model.QUESTIONS[i].title}</h2>`));
+    assert.deepEqual(
+      [...app.innerHTML.matchAll(/class="option-copy"><strong>([^<]+)<\/strong><\/span>/g)].map(match=>match[1]),
+      model.QUESTIONS[i].options.map(option=>option.label),
+    );
     submit('question-form',{answer:String(answers[i])});
   }
   assert.match(app.innerHTML,/<h2>Your risk profile<\/h2>/);
