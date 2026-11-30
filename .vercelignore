@@ -1,0 +1,10 @@
+.local/
+.env
+.env.*
+!.env.example
+graphify-out/
+.openai/
+dist/
+tests/
+*.tar.gz
+*.log

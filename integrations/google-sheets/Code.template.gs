@@ -1,0 +1,170 @@
+// Paste the generated Code.gs (not this template) into the sheet's Apps Script project.
+
+function setupRiskProfiler() {
+  var secret = PropertiesService.getScriptProperties().getProperty('RISK_PROFILER_SECRET');
+  if (!secret || secret.length < 32) throw new Error('Set RISK_PROFILER_SECRET in Project Settings > Script properties first.');
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) throw new Error('Google Sheets is busy. Run setup again shortly.');
+  try {
+  var sheet = i2iSheet_();
+  var existing = sheet.getRange(1, 1, 1, I2I_CONFIG.headers.length).getDisplayValues()[0];
+  if (sheet.getLastRow() === 0 && existing.every(function(x) { return x === ''; })) {
+    sheet.getRange(1, 1, 1, I2I_CONFIG.headers.length).setValues([I2I_CONFIG.headers]);
+  }
+  i2iCheckHeaders_(sheet, true);
+  var idColumn = i2iIdColumn_(sheet);
+  if (!idColumn) {
+    idColumn = Math.max(sheet.getLastColumn(), I2I_CONFIG.headers.length) + 1;
+    if (idColumn > 200) throw new Error('Review the destination columns before setup.');
+    if (sheet.getMaxColumns() < idColumn) sheet.insertColumnsAfter(sheet.getMaxColumns(), idColumn - sheet.getMaxColumns());
+    sheet.getRange(1, idColumn).setValue('Assessment ID');
+  }
+  i2iApplyDisplay_(sheet, idColumn);
+  SpreadsheetApp.flush();
+  console.log(JSON.stringify({status:'ready', spreadsheetId:I2I_CONFIG.spreadsheetId, sheetName:I2I_CONFIG.sheetName, assessmentIdColumn:idColumn}));
+  } finally { lock.releaseLock(); }
+}
+
+function doGet() {
+  return i2iJson_({status:'error',code:'METHOD_NOT_ALLOWED',message:'Use a signed POST request.'});
+}
+
+function doPost(e) {
+  try {
+    var text = e && e.postData && e.postData.contents;
+    if (!text || text.length > 20000) return i2iJson_({status:'error',code:'INVALID_REQUEST'});
+    var outer = JSON.parse(text);
+    var secret = PropertiesService.getScriptProperties().getProperty('RISK_PROFILER_SECRET');
+    if (!secret || secret.length < 32) return i2iJson_({status:'error',code:'SETUP_REQUIRED'});
+    if (typeof outer.timestamp !== 'string' || !/^\d{13}$/.test(outer.timestamp) || Math.abs(Date.now() - Number(outer.timestamp)) > 300000 || typeof outer.payload !== 'string') return i2iJson_({status:'error',code:'UNAUTHORIZED'});
+    var expected = Utilities.computeHmacSha256Signature(outer.timestamp + '.' + outer.payload, secret, Utilities.Charset.UTF_8)
+      .map(function(b) { return ('0' + ((b + 256) % 256).toString(16)).slice(-2); }).join('');
+    if (!i2iEqual_(expected, outer.signature)) return i2iJson_({status:'error',code:'UNAUTHORIZED'});
+    var payload = JSON.parse(outer.payload);
+    if (!payload.destination || payload.destination.spreadsheetId !== I2I_CONFIG.spreadsheetId || payload.destination.sheetName !== I2I_CONFIG.sheetName) return i2iJson_({status:'error',code:'UNAUTHORIZED'});
+    if (payload.action !== 'append' && payload.action !== 'probe') return i2iJson_({status:'error',code:'INVALID_REQUEST'});
+    var sheet = i2iSheet_();
+    i2iCheckHeaders_(sheet);
+    var idColumn = i2iIdColumn_(sheet);
+    if (!idColumn) return i2iJson_({status:'error',code:'SETUP_REQUIRED'});
+    if (payload.action === 'probe') return i2iJson_(i2iResult_({headers:I2I_CONFIG.headers}));
+    var record = i2iValidate_(payload.record);
+    var lock = LockService.getScriptLock();
+    if (!lock.tryLock(10000)) return i2iJson_({status:'error',code:'BUSY'});
+    try {
+      // Read and append while locked. The ID is written in the same range operation
+      // as the result, so a retry after a lost response finds the existing row.
+      var last = sheet.getLastRow();
+      var match = last > 1 ? sheet.getRange(2, idColumn, last - 1, 1).createTextFinder(record.id).matchEntireCell(true).useRegularExpression(false).findNext() : null;
+      if (match) {
+        var prior = sheet.getRange(match.getRow(), 1, 1, I2I_CONFIG.headers.length).getValues()[0];
+        var expectedValues = i2iRow_(record, prior[0], idColumn).slice(0, I2I_CONFIG.headers.length);
+        var same = prior.every(function(value, i) {
+          // The distributor may fill onboarding dates later; they are not assessment data.
+          if (i === I2I_CONFIG.onboardingColumn - 1) return true;
+          if (i === I2I_CONFIG.riskDateColumn - 1 && value instanceof Date) return Utilities.formatDate(value, sheet.getParent().getSpreadsheetTimeZone(), 'yyyy-MM-dd') === record.assessedDate;
+          // Accept an earlier full-email row without creating a second assessment.
+          if (i === I2I_CONFIG.emailColumn - 1) {
+            var email = String(value).replace(/^'/, '');
+            return email === record.client.email || email === i2iMaskEmail_(record.client.email);
+          }
+          return String(value).replace(/^'/, '') === String(expectedValues[i]).replace(/^'/, '');
+        });
+        if (!same) return i2iJson_({status:'error',code:'CONFLICT'});
+        return i2iJson_(i2iResult_({assessmentId:record.id,row:match.getRow(),duplicate:true}));
+      }
+      var serials = last > 1 ? sheet.getRange(2, 1, last - 1, 1).getValues() : [];
+      var nextSerial = serials.reduce(function(max, row) { return typeof row[0] === 'number' && Number.isFinite(row[0]) ? Math.max(max, row[0]) : max; }, 0) + 1;
+      var rowNumber = Math.max(last + 1, 2);
+      if (rowNumber > sheet.getMaxRows()) sheet.insertRowsAfter(sheet.getMaxRows(), rowNumber - sheet.getMaxRows());
+      sheet.getRange(rowNumber, 1, 1, idColumn).setValues([i2iRow_(record, nextSerial, idColumn)]);
+      // Formatting failure must not turn a committed append into a second write.
+      try {
+        sheet.getRange(rowNumber, I2I_CONFIG.onboardingColumn, 1, 2).setNumberFormat('dd/MM/yy');
+        sheet.hideColumns(idColumn);
+      } catch (ignored) {}
+      SpreadsheetApp.flush();
+      return i2iJson_(i2iResult_({assessmentId:record.id,row:rowNumber,duplicate:false}));
+    } finally { lock.releaseLock(); }
+  } catch (error) {
+    return i2iJson_({status:'error',code:error.message === 'SCHEMA_MISMATCH' ? 'SCHEMA_MISMATCH' : 'WRITE_FAILED'});
+  }
+}
+
+function i2iSheet_() {
+  var sheet = SpreadsheetApp.openById(I2I_CONFIG.spreadsheetId).getSheetByName(I2I_CONFIG.sheetName);
+  if (!sheet) throw new Error('SCHEMA_MISMATCH');
+  return sheet;
+}
+function i2iNormalize_(value) { return String(value).toLowerCase().replace(/[^a-z0-9]/g, ''); }
+function i2iCheckHeaders_(sheet, explain) {
+  var actual = sheet.getRange(1, 1, 1, I2I_CONFIG.headers.length).getDisplayValues()[0];
+  I2I_CONFIG.headers.forEach(function(value, i) {
+    if (i2iNormalize_(value) !== i2iNormalize_(actual[i])) {
+      throw new Error(explain ? 'SCHEMA_MISMATCH: column ' + (i + 1) + ' expected "' + value + '" but found "' + actual[i] + '". Check the header row.' : 'SCHEMA_MISMATCH');
+    }
+  });
+}
+function i2iIdColumn_(sheet) {
+  var width = Math.max(sheet.getLastColumn(), I2I_CONFIG.headers.length);
+  if (width > 200) throw new Error('SCHEMA_MISMATCH');
+  var headers = sheet.getRange(1, 1, 1, width).getDisplayValues()[0];
+  var found = headers.reduce(function(cols, h, i) { if (i2iNormalize_(h) === 'assessmentid') cols.push(i + 1); return cols; }, []);
+  if (found.length > 1 || (found.length && found[0] <= I2I_CONFIG.headers.length)) throw new Error('SCHEMA_MISMATCH');
+  return found[0] || 0;
+}
+function i2iValidate_(r) {
+  if (!r || typeof r.id !== 'string' || !/^[0-9a-f-]{36}$/i.test(r.id) || !r.client || typeof r.client.name !== 'string' || typeof r.client.email !== 'string' || !Array.isArray(r.answers) || r.answers.length !== 6 || !r.consentAt || !r.acknowledgedAt) throw new Error('INVALID_RECORD');
+  var score = 0;
+  r.questionAnswers = r.answers.map(function(a, i) {
+    var option = I2I_CONFIG.questions[i][a];
+    if (!Number.isInteger(a) || !option) throw new Error('INVALID_RECORD');
+    score += option.score;
+    return option.label + (option.detail ? ': ' + option.detail : '');
+  });
+  var band = I2I_CONFIG.bands.filter(function(b) { return score >= b.min && score <= b.max; })[0];
+  var date = new Date(r.completedAt);
+  if (!Number.isFinite(date.getTime())) throw new Error('INVALID_RECORD');
+  var assessedDate = Utilities.formatDate(date, 'Asia/Kolkata', 'yyyy-MM-dd');
+  var serial = (Date.parse(assessedDate + 'T00:00:00Z') - Date.UTC(1899, 11, 30)) / 86400000;
+  if (r.score !== score || r.profile !== band.name || r.assessedDate !== assessedDate || r.dateSerial !== serial) throw new Error('INVALID_RECORD');
+  return r;
+}
+function i2iCell_(value) { return typeof value === 'string' && /^\s*[=+\-@]/.test(value) ? "'" + value : value; }
+function i2iMaskEmail_(value) {
+  var email = String(value).trim();
+  var at = email.lastIndexOf('@');
+  if (at < 1 || at === email.length - 1) return value;
+  var local = email.slice(0, at);
+  if (/^.{1,2}\*{5}$/u.test(local)) return email;
+  return Array.from(local).slice(0, 2).join('') + '*****' + email.slice(at);
+}
+function i2iApplyDisplay_(sheet, idColumn) {
+  var count = sheet.getLastRow() - 1;
+  if (count > 0) {
+    var emails = sheet.getRange(2, I2I_CONFIG.emailColumn, count, 1);
+    var values = emails.getValues();
+    var formulas = emails.getFormulas();
+    if (formulas.some(function(row) { return !!row[0]; })) throw new Error('Email column contains formulas. Contact Ideas2Invest before masking these cells.');
+    // Change only email cells that need masking; preserve all other row fields.
+    values.forEach(function(row, i) {
+      var masked = i2iMaskEmail_(row[0]);
+      if (masked !== row[0]) sheet.getRange(i + 2, I2I_CONFIG.emailColumn).setValue(i2iCell_(masked));
+    });
+    sheet.getRange(2, I2I_CONFIG.onboardingColumn, count, 2).setNumberFormat('dd/MM/yy');
+  }
+  sheet.hideColumns(idColumn);
+}
+function i2iRow_(r, serial, width) {
+  var row = [serial, r.client.name, '', r.dateSerial, i2iMaskEmail_(r.client.email)].concat(r.questionAnswers, [r.score, r.profile]);
+  while (row.length < width) row.push('');
+  row[width - 1] = r.id;
+  return row.map(i2iCell_);
+}
+function i2iEqual_(a, b) {
+  if (typeof b !== 'string' || a.length !== b.length) return false;
+  var mismatch = 0; for (var i = 0; i < a.length; i++) mismatch |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return mismatch === 0;
+}
+function i2iResult_(data) { return Object.assign({status:'success',spreadsheetId:I2I_CONFIG.spreadsheetId,sheetName:I2I_CONFIG.sheetName}, data); }
+function i2iJson_(data) { return ContentService.createTextOutput(JSON.stringify(data)).setMimeType(ContentService.MimeType.JSON); }
