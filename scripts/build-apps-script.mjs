@@ -19,6 +19,7 @@ const config = {
   riskDateColumn: 5,
   emailColumn: 6,
   staffColumns: [3, 4, 15, 16],
+  ageGroupSheetLabels: ['Below 30 Years', '30 - 45 Years', '45 - 60 Years', 'Above 60'],
   questions: QUESTIONS.map(q => q.options),
   bands: BANDS.map(({ name, min, max }) => ({ name, min, max })),
 };

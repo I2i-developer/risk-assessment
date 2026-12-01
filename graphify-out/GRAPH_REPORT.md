@@ -1,16 +1,16 @@
 # Graph Report - ideas2invest-vercel-source  (2026-12-01)
 
 ## Corpus Check
-- 25 files · ~12,173 words
+- 25 files · ~12,435 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 172 nodes · 315 edges · 11 communities (10 shown, 1 thin omitted)
+- 173 nodes · 317 edges · 11 communities (10 shown, 1 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 2 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `5864310f`
+- Built from commit: `96051e3c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -31,10 +31,10 @@
 3. `result()` - 9 edges
 4. `schemes()` - 9 edges
 5. `BANDS` - 9 edges
-6. `Ideas2Invest risk assessment` - 9 edges
-7. `esc()` - 8 edges
-8. `shell()` - 8 edges
-9. `evaluate()` - 8 edges
+6. `evaluate()` - 9 edges
+7. `Ideas2Invest risk assessment` - 9 edges
+8. `esc()` - 8 edges
+9. `shell()` - 8 edges
 10. `indiaDate()` - 8 edges
 
 ## Surprising Connections (you probably didn't know these)
@@ -55,16 +55,16 @@
 ## Communities (11 total, 1 thin omitted)
 
 ### Community 0 - "sheets-api.js"
-Cohesion: 0.12
-Nodes (22): fetch(), fetch(), createLocalSheetsMiddleware(), DESTINATION, encoder, handleSheetsApi(), invokeSheet(), isConfigured() (+14 more)
+Cohesion: 0.15
+Nodes (14): fetch(), fetch(), createLocalSheetsMiddleware(), DESTINATION, handleSheetsApi(), invokeSheet(), isConfigured(), json() (+6 more)
 
 ### Community 1 - "model.js"
 Cohesion: 0.17
-Nodes (21): config, headers, createWorkbook(), downloadAssessment(), downloadBlob(), recordAssessment(), answerText(), BANDS (+13 more)
+Nodes (23): config, headers, encoder, validateAssessment(), createWorkbook(), downloadAssessment(), downloadBlob(), recordAssessment() (+15 more)
 
 ### Community 2 - "main.js"
-Cohesion: 0.19
-Nodes (24): app, button(), catalogueTemplate, dateLabel(), details(), dialog(), esc(), gauge() (+16 more)
+Cohesion: 0.16
+Nodes (28): app, button(), catalogueTemplate, checkSheetsConnection(), dateLabel(), details(), dialog(), esc() (+20 more)
 
 ### Community 3 - "package.json"
 Cohesion: 0.08
@@ -72,36 +72,34 @@ Nodes (24): esbuild, exceljs, lucide, dependencies, exceljs, lucide, devDependen
 
 ### Community 4 - "Ideas2Invest risk assessment"
 Cohesion: 0.09
-Nodes (20): Connect the risk profiler to Google Sheets, Expected headers, One-time owner setup, Server configuration, Switch the existing deployment to the onboarding tab, Verification limits, What gets saved, Deploy the risk profiler on Vercel (+12 more)
+Nodes (20): Connect the risk profiler to Google Sheets, Expected headers, One-time owner setup, Server configuration, Test and update the existing deployment, Verification limits, What gets saved, Deploy the risk profiler on Vercel (+12 more)
 
 ### Community 6 - "vercel.json"
 Cohesion: 0.25
 Nodes (7): maxDuration, buildCommand, framework, functions, api/google-sheets/*.js, outputDirectory, $schema
 
 ### Community 7 - "sheets.js"
-Cohesion: 0.48
-Nodes (6): checkSheetsConnection(), saveToSheet(), updateSheetsPanel(), getSheetsStatus(), readApiResponse(), saveAssessmentToSheet()
+Cohesion: 0.24
+Nodes (9): signEnvelope(), getSheetsStatus(), readApiResponse(), saveAssessmentToSheet(), ageGroupDropdown, env, record, scriptHarness() (+1 more)
 
 ### Community 8 - "build.mjs"
 Cohesion: 0.40
 Nodes (3): assets, manifest, types
 
 ## Knowledge Gaps
-- **57 isolated node(s):** `name`, `version`, `private`, `type`, `dev` (+52 more)
+- **58 isolated node(s):** `name`, `version`, `private`, `type`, `dev` (+53 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **1 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `indiaDate()` connect `sheets-api.js` to `model.js`, `main.js`?**
-  _High betweenness centrality (0.018) - this node is a cross-community bridge._
-- **Why does `BANDS` connect `model.js` to `main.js`?**
-  _High betweenness centrality (0.014) - this node is a cross-community bridge._
+- **Why does `indiaDate()` connect `model.js` to `main.js`, `sheets.js`?**
+  _High betweenness centrality (0.017) - this node is a cross-community bridge._
+- **Why does `evaluate()` connect `model.js` to `main.js`, `sheets.js`?**
+  _High betweenness centrality (0.015) - this node is a cross-community bridge._
 - **What connects `name`, `version`, `private` to the rest of the system?**
-  _57 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `sheets-api.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.12299465240641712 - nodes in this community are weakly interconnected._
+  _58 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.08 - nodes in this community are weakly interconnected._
 - **Should `Ideas2Invest risk assessment` be split into smaller, more focused modules?**

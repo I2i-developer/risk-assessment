@@ -1,6 +1,6 @@
 # Connect the risk profiler to Google Sheets
 
-New assessments go to the **Risk Profiling as on onboarding** tab in the supplied spreadsheet. For an existing web app deployment, follow the tab switch steps below.
+New assessments go to the **Risk Profiling as on onboarding** tab in the supplied spreadsheet. For an existing web app, follow the [test and update steps](#test-and-update-the-existing-deployment).
 
 ## One-time owner setup
 
@@ -41,14 +41,15 @@ The script ignores case, spaces and punctuation when comparing these headers. Di
 
 After six answers, the client reviews the result, acknowledges it, and clicks **View suggested categories**. That click appends one row with a hidden Assessment ID. **Risk Profiling Date (E)** uses the completion day in Asia/Kolkata. Both date columns D and E display as **DD/MM/YY**. The profiler writes a masked **EMAIL ID (F)** containing at most the first two characters, five asterisks and the full domain.
 
-The profiler leaves **Age as on Onboarding (C)**, **On Boarding Date (D)**, **Last risk profiling date (O)** and **Status (P)** blank for staff. The selected age group goes in G. A retry with the same ID returns the existing row even after staff fill those four fields. The script rejects a retry with different assessment answers.
+The profiler leaves **Age as on Onboarding (C)**, **On Boarding Date (D)**, **Last risk profiling date (O)** and **Status (P)** blank for staff. The selected age group goes in G using the sheet's dropdown values `Below 30 Years`, `30 - 45 Years`, `45 - 60 Years`, or `Above 60`. A retry with the same ID returns the existing row even after staff fill those four fields. The script rejects a retry with different assessment answers.
 
-## Switch the existing deployment to the onboarding tab
+## Test and update the existing deployment
 
-1. Replace the profiler code in Apps Script with the latest generated `Code.gs`, then save. Keep the existing Script properties.
-2. Run `setupRiskProfiler` to verify the onboarding tab’s headers and set up the hidden Assessment ID column. Email masking and date formatting apply when the profiler appends a row.
-3. Choose **Deploy > Manage deployments**, select the current web app, click **Edit** (pencil), choose **New version**, and click **Deploy**. This retains the same `/exec` URL, so no connection setting needs changing.
-4. Deploy the matching profiler app update and check that `/api/google-sheets/status` returns `ready` for **Risk Profiling as on onboarding**. New acknowledged assessments will save to that tab.
+1. Open **Extensions > Apps Script**, replace the profiler's `Code.gs` with the latest generated `Code.gs`, and save. Use the existing `RISK_PROFILER_SECRET` script property.
+2. In the function dropdown, select `setupRiskProfiler` and click **Run**. In the execution log, confirm `status: ready`, the onboarding tab name, and the Assessment ID column.
+3. Select `testRiskProfilerSave` and click **Run** once. A successful run appends a row named **TEST ONLY - Ideas2Invest Sheets verification** with a dummy email. Confirm the row in the onboarding tab. If it fails, copy the exact error from **Execution log** before publishing. This test runs the saved editor code using the account that runs it. The final website test checks the deployed web app's execution account.
+4. After the editor test succeeds, choose **Deploy > Manage deployments**. Select the active web app, click **Edit** (pencil), choose **New version**, and click **Deploy**. Verify that the `/exec` URL matches the one Vercel already uses.
+5. Check that `/api/google-sheets/status` returns `ready` for **Risk Profiling as on onboarding**. Submit a test assessment through the live website, wait for **Saved**, and verify the reported row in the tab.
 
 The page shows **Saved** only after the Google endpoint acknowledges the matching ID and row. A failed, timed-out or unavailable connection leaves Excel download available and does not pretend the data was saved.
 
@@ -66,6 +67,6 @@ The server secret has been prepared for this integration. No Google account toke
 
 ## Verification limits
 
-Automated tests exercise authentication, origin validation, score integrity, signatures, destination restrictions, response handling, duplicate prevention, formula-like text, and the six-question/Excel flow. These tests use fixtures and do not prove live Google authorization, actual headers or hosted append success. Those checks remain pending the owner's deployment and connection URL.
+Automated tests use fixtures to verify the save path, column mapping, and duplicate prevention. Use the editor test and the live website submission to verify the Google deployment.
 
 Reference: [Google Apps Script web apps](https://developers.google.com/apps-script/guides/web).

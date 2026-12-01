@@ -86,51 +86,83 @@ function doPost(e) {
     if (!idColumn) return i2iJson_({status:'error',code:'SETUP_REQUIRED'});
     if (payload.action === 'probe') return i2iJson_(i2iResult_({headers:I2I_CONFIG.headers}));
     var record = i2iValidate_(payload.record);
-    var lock = LockService.getScriptLock();
-    if (!lock.tryLock(10000)) return i2iJson_({status:'error',code:'BUSY'});
-    try {
-      // Read and append while locked. The ID is written in the same range operation
-      // as the result, so a retry after a lost response finds the existing row.
-      var last = sheet.getLastRow();
-      var match = last > 1 ? sheet.getRange(2, idColumn, last - 1, 1).createTextFinder(record.id).matchEntireCell(true).useRegularExpression(false).findNext() : null;
-      if (match) {
-        var prior = sheet.getRange(match.getRow(), 1, 1, I2I_CONFIG.headers.length).getValues()[0];
-        var expectedValues = i2iRow_(record, prior[0], idColumn).slice(0, I2I_CONFIG.headers.length);
-        var same = prior.every(function(value, i) {
-          // The distributor can fill these columns after the assessment is saved.
-          if (I2I_CONFIG.staffColumns.includes(i + 1)) return true;
-          if (i === I2I_CONFIG.riskDateColumn - 1 && value instanceof Date) return Utilities.formatDate(value, sheet.getParent().getSpreadsheetTimeZone(), 'yyyy-MM-dd') === record.assessedDate;
-          // Accept an earlier full-email row without creating a second assessment.
-          if (i === I2I_CONFIG.emailColumn - 1) {
-            var email = String(value).replace(/^'/, '');
-            return email === record.client.email || email === i2iMaskEmail_(record.client.email);
-          }
-          var storedText = String(value).replace(/^'/, '');
-          if (storedText === String(expectedValues[i]).replace(/^'/, '')) return true;
-          // The question columns begin immediately after the email column.
-          var questionIndex = i - I2I_CONFIG.emailColumn;
-          var previousOptions = I2I_PREVIOUS_ANSWER_TEXT[questionIndex];
-          return !!previousOptions && [].concat(previousOptions[record.answers[questionIndex]]).includes(storedText);
-        });
-        if (!same) return i2iJson_({status:'error',code:'CONFLICT'});
-        return i2iJson_(i2iResult_({assessmentId:record.id,row:match.getRow(),duplicate:true}));
-      }
-      var serials = last > 1 ? sheet.getRange(2, 1, last - 1, 1).getValues() : [];
-      var nextSerial = serials.reduce(function(max, row) { return typeof row[0] === 'number' && Number.isFinite(row[0]) ? Math.max(max, row[0]) : max; }, 0) + 1;
-      var rowNumber = Math.max(last + 1, 2);
-      if (rowNumber > sheet.getMaxRows()) sheet.insertRowsAfter(sheet.getMaxRows(), rowNumber - sheet.getMaxRows());
-      sheet.getRange(rowNumber, 1, 1, idColumn).setValues([i2iRow_(record, nextSerial, idColumn)]);
-      // Formatting failure must not turn a committed append into a second write.
-      try {
-        sheet.getRange(rowNumber, I2I_CONFIG.onboardingColumn, 1, 2).setNumberFormat('dd/MM/yy');
-        sheet.hideColumns(idColumn);
-      } catch (ignored) {}
-      SpreadsheetApp.flush();
-      return i2iJson_(i2iResult_({assessmentId:record.id,row:rowNumber,duplicate:false}));
-    } finally { lock.releaseLock(); }
+    return i2iJson_(i2iAppend_(sheet, idColumn, record));
   } catch (error) {
     return i2iJson_({status:'error',code:error.message === 'SCHEMA_MISMATCH' ? 'SCHEMA_MISMATCH' : 'WRITE_FAILED'});
   }
+}
+
+// Run from the editor to check one synthetic write and surface the native Sheets error there.
+function testRiskProfilerSave() {
+  var sheet = i2iSheet_();
+  i2iCheckHeaders_(sheet, true);
+  var idColumn = i2iIdColumn_(sheet);
+  if (!idColumn) throw new Error('Run setupRiskProfiler first.');
+
+  var date = new Date();
+  var timestamps = date.toISOString();
+  var answers = [0, 0, 3, 3, 3, 3];
+  var score = answers.reduce(function(total, answer, i) { return total + I2I_CONFIG.questions[i][answer].score; }, 0);
+  var band = I2I_CONFIG.bands.find(function(b) { return score >= b.min && score <= b.max; });
+  var record = i2iValidate_(Object.assign(i2iDateFields_(date), {
+    id: Utilities.getUuid(),
+    client: {name:'TEST ONLY - Ideas2Invest Sheets verification',email:'integration-test@example.invalid'},
+    answers: answers,
+    score: score,
+    profile: band.name,
+    consentAt: timestamps,
+    completedAt: timestamps,
+    acknowledgedAt: timestamps,
+  }));
+  var result = i2iAppend_(sheet, idColumn, record);
+  if (result.status !== 'success') throw new Error('Assessment write failed: ' + result.code);
+  console.log(JSON.stringify(result));
+}
+
+function i2iAppend_(sheet, idColumn, record) {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) return {status:'error',code:'BUSY'};
+  try {
+    // Write the ID and assessment together so a retry can find the existing row.
+    var last = sheet.getLastRow();
+    var match = last > 1 ? sheet.getRange(2, idColumn, last - 1, 1).createTextFinder(record.id).matchEntireCell(true).useRegularExpression(false).findNext() : null;
+    if (match) {
+      var prior = sheet.getRange(match.getRow(), 1, 1, I2I_CONFIG.headers.length).getValues()[0];
+      var expectedValues = i2iRow_(record, prior[0], idColumn).slice(0, I2I_CONFIG.headers.length);
+      var same = prior.every(function(value, i) {
+        // The distributor can fill these columns after the assessment is saved.
+        if (I2I_CONFIG.staffColumns.includes(i + 1)) return true;
+        if (i === I2I_CONFIG.riskDateColumn - 1 && value instanceof Date) return Utilities.formatDate(value, sheet.getParent().getSpreadsheetTimeZone(), 'yyyy-MM-dd') === record.assessedDate;
+        // Accept an earlier full-email row without creating a second assessment.
+        if (i === I2I_CONFIG.emailColumn - 1) {
+          var email = String(value).replace(/^'/, '');
+          return email === record.client.email || email === i2iMaskEmail_(record.client.email);
+        }
+        var storedText = String(value).replace(/^'/, '');
+        if (storedText === String(expectedValues[i]).replace(/^'/, '')) return true;
+        var questionIndex = i - I2I_CONFIG.emailColumn;
+        // Also accept rows saved with the original questionnaire label before the dropdown mapping.
+        if (questionIndex === 0 && storedText === record.questionAnswers[0]) return true;
+        var previousOptions = I2I_PREVIOUS_ANSWER_TEXT[questionIndex];
+        return !!previousOptions && [].concat(previousOptions[record.answers[questionIndex]]).includes(storedText);
+      });
+      if (!same) return {status:'error',code:'CONFLICT'};
+      return i2iResult_({assessmentId:record.id,row:match.getRow(),duplicate:true});
+    }
+    var serials = last > 1 ? sheet.getRange(2, 1, last - 1, 1).getValues() : [];
+    var nextSerial = serials.reduce(function(max, row) { return typeof row[0] === 'number' && Number.isFinite(row[0]) ? Math.max(max, row[0]) : max; }, 0) + 1;
+    var rowNumber = Math.max(last + 1, 2);
+    if (rowNumber > sheet.getMaxRows()) sheet.insertRowsAfter(sheet.getMaxRows(), rowNumber - sheet.getMaxRows());
+    sheet.getRange(rowNumber, 1, 1, idColumn).setValues([i2iRow_(record, nextSerial, idColumn)]);
+    SpreadsheetApp.flush();
+    // Commit the assessment before optional formatting, which can also fail at flush time.
+    try {
+      sheet.getRange(rowNumber, I2I_CONFIG.onboardingColumn, 1, 2).setNumberFormat('dd/MM/yy');
+      sheet.hideColumns(idColumn);
+      SpreadsheetApp.flush();
+    } catch (ignored) {}
+    return i2iResult_({assessmentId:record.id,row:rowNumber,duplicate:false});
+  } finally { lock.releaseLock(); }
 }
 
 function i2iSheet_() {
@@ -167,10 +199,14 @@ function i2iValidate_(r) {
   var band = I2I_CONFIG.bands.filter(function(b) { return score >= b.min && score <= b.max; })[0];
   var date = new Date(r.completedAt);
   if (!Number.isFinite(date.getTime())) throw new Error('INVALID_RECORD');
-  var assessedDate = Utilities.formatDate(date, 'Asia/Kolkata', 'yyyy-MM-dd');
-  var serial = (Date.parse(assessedDate + 'T00:00:00Z') - Date.UTC(1899, 11, 30)) / 86400000;
-  if (r.score !== score || r.profile !== band.name || r.assessedDate !== assessedDate || r.dateSerial !== serial) throw new Error('INVALID_RECORD');
+  var dateFields = i2iDateFields_(date);
+  if (r.score !== score || r.profile !== band.name || r.assessedDate !== dateFields.assessedDate || r.dateSerial !== dateFields.dateSerial) throw new Error('INVALID_RECORD');
   return r;
+}
+function i2iDateFields_(date) {
+  var assessedDate = Utilities.formatDate(date, 'Asia/Kolkata', 'yyyy-MM-dd');
+  var dateSerial = (Date.parse(assessedDate + 'T00:00:00Z') - Date.UTC(1899, 11, 30)) / 86400000;
+  return {assessedDate:assessedDate,dateSerial:dateSerial};
 }
 function i2iCell_(value) { return typeof value === 'string' && /^\s*[=+\-@]/.test(value) ? "'" + value : value; }
 function i2iMaskEmail_(value) {
@@ -182,8 +218,9 @@ function i2iMaskEmail_(value) {
   return Array.from(local).slice(0, 2).join('') + '*****' + email.slice(at);
 }
 function i2iRow_(r, serial, width) {
-  var row = [serial, r.client.name, '', '', r.dateSerial, i2iMaskEmail_(r.client.email)]
-    .concat(r.questionAnswers, [r.score, r.profile, '', '']);
+  var ageGroupLabel = I2I_CONFIG.ageGroupSheetLabels[r.answers[0]];
+  var row = [serial, r.client.name, '', '', r.dateSerial, i2iMaskEmail_(r.client.email), ageGroupLabel]
+    .concat(r.questionAnswers.slice(1), [r.score, r.profile, '', '']);
   while (row.length < width) row.push('');
   row[width - 1] = r.id;
   return row.map(i2iCell_);

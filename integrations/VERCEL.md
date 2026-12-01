@@ -39,7 +39,7 @@ The standalone Vercel client form accepts public submissions; Google requests ar
 2. Visit `/api/google-sheets/status` on the same domain. A working connection returns `status: ready` and `sheetName: Risk Profiling as on onboarding`.
 3. Complete an assessment and look for the Saved confirmation and its row in the Google tab. Do not treat successful deployment or a ready probe as proof of a completed append.
 
-The onboarding tab change also requires publishing the matching Apps Script version. Follow [the sheet setup guide](google-sheets/SETUP.md#switch-the-existing-deployment-to-the-onboarding-tab).
+The onboarding tab change also requires publishing the matching Apps Script version. Follow [the sheet setup guide](google-sheets/SETUP.md#test-and-update-the-existing-deployment).
 
 The older message “The Google connection secret needs to be checked” also appears when the app and Apps Script request different tabs. Publish the current source to Vercel and a new version of the existing Apps Script deployment. Check that `SHEETS_WEB_APP_URL` uses that deployment's `/exec` URL. If both versions are current and Google still rejects a signed request, compare Vercel's `SHEETS_SIGNING_SECRET` with the Apps Script property `RISK_PROFILER_SECRET` privately.
 

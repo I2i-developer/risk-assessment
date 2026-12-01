@@ -45,8 +45,8 @@
     "semantic_hash": ""
   },
   "server/sheets-api.js": {
-    "mtime": 1796057417.3947437,
-    "ast_hash": "9a739cb9fd24d1b929f06ac347a10bcb",
+    "mtime": 1796100757.8228405,
+    "ast_hash": "59b99262e57454a904a4eaaf3fe9df6c",
     "semantic_hash": ""
   },
   "server/vercel-sheets.js": {
@@ -90,8 +90,8 @@
     "semantic_hash": ""
   },
   "tests/sheets.test.js": {
-    "mtime": 1796100332.5876102,
-    "ast_hash": "9995ee3df073a2fdc4d499dc7f6cc1b4",
+    "mtime": 1796102878.3829875,
+    "ast_hash": "3c0cfc979708df2f0113fa1fe52a7245",
     "semantic_hash": ""
   },
   "tests/vercel.test.js": {
@@ -110,8 +110,8 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796100332.571759,
-    "ast_hash": "696f9b3016020061fc1e0ff4af0f9350",
+    "mtime": 1796102911.3577826,
+    "ast_hash": "3016a89fb74b829721ae53620fa231de",
     "semantic_hash": ""
   },
   "index.html": {
@@ -120,13 +120,13 @@
     "semantic_hash": ""
   },
   "integrations/VERCEL.md": {
-    "mtime": 1796057417.463344,
-    "ast_hash": "9dfeaadcf11f053346c5efbcfe0cb492",
+    "mtime": 1796102911.362327,
+    "ast_hash": "7319e40e36a73c2d9c13da30232ef430",
     "semantic_hash": ""
   },
   "integrations/google-sheets/SETUP.md": {
-    "mtime": 1796100332.5677416,
-    "ast_hash": "7089b00706cd2eb3a1c2a2ce2fc90573",
+    "mtime": 1796102911.3643365,
+    "ast_hash": "265cf5f5bf75c30c78821ea330cd4f9f",
     "semantic_hash": ""
   },
   "public/favicon.svg": {

@@ -1,7 +1,7 @@
 # Graph Report - ideas2invest-vercel-source  (2026-12-01)
 
 ## Corpus Check
-- 25 files · ~12,039 words
+- 25 files · ~12,335 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -10,7 +10,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `5864310f`
+- Built from commit: `96051e3c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -72,7 +72,7 @@ Nodes (24): esbuild, exceljs, lucide, dependencies, exceljs, lucide, devDependen
 
 ### Community 4 - "Ideas2Invest risk assessment"
 Cohesion: 0.09
-Nodes (20): Connect the risk profiler to Google Sheets, Expected headers, One-time owner setup, Server configuration, Switch the existing deployment to the onboarding tab, Verification limits, What gets saved, Deploy the risk profiler on Vercel (+12 more)
+Nodes (20): Connect the risk profiler to Google Sheets, Expected headers, One-time owner setup, Server configuration, Test and update the existing deployment, Verification limits, What gets saved, Deploy the risk profiler on Vercel (+12 more)
 
 ### Community 6 - "vercel.json"
 Cohesion: 0.25

@@ -80,7 +80,7 @@ For Vercel hosting, use [the Vercel deployment guide](integrations/VERCEL.md). `
 
 New assessments go to the **Risk Profiling as on onboarding** tab in the supplied spreadsheet. The client displays connection/saving/error/saved status, and the server recalculates scores and signs Google requests. Saving starts only from the acknowledgement/continue action, never during page rendering or a read request. The Apps Script checks headers and serializes appends using a lock. Assessment ID is written with the result to prevent duplicate rows.
 
-For the onboarding tab, [run setup and deploy the generated Apps Script](integrations/google-sheets/SETUP.md#switch-the-existing-deployment-to-the-onboarding-tab) to validate its 16 headers. The app confirms an append by showing **Saved** after Google Sheets acknowledges the row.
+For the onboarding tab, [run setup, test one write, and deploy the generated Apps Script](integrations/google-sheets/SETUP.md#test-and-update-the-existing-deployment). The app confirms an append by showing **Saved** after Google Sheets acknowledges the row.
 
 Connection secrets are server-only and excluded from source. The local ignored `.local/google-sheets.env` is for the owner to copy the signing secret into Script properties; do not upload it or paste its contents in chat.
 
