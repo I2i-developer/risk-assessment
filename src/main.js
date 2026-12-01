@@ -41,6 +41,7 @@ import {
   BANDS,
   VERSION,
   SOURCES,
+  SHEETS_TAB_NAME,
   RISK_LEVELS,
   evaluate,
   suitability,
@@ -106,7 +107,7 @@ function sheetsPanel() {
   let message = "Checking Google Sheets connection...";
   let retry = false;
   if (sheetsState.save === "saving") message = "Saving your assessment to Google Sheets...";
-  else if (sheetsState.save === "saved") message = `Saved to Latest Risk Profiling (row ${sheetsState.row}).`;
+  else if (sheetsState.save === "saved") message = `Saved to ${SHEETS_TAB_NAME} (row ${sheetsState.row}).`;
   else if (sheetsState.save === "error") { message = sheetsState.message; retry = true; }
   else if (sheetsState.connection === "not_configured") message = "Google Sheets connection setup is pending. Excel download is available.";
   else if (sheetsState.connection === "unavailable") { message = sheetsState.message || "The Google Sheets connection could not be confirmed. You can retry or download Excel."; retry = true; }
@@ -313,7 +314,7 @@ function method() {
   );
 }
 function privacy() {
-  dialog("Privacy", `<p>Your name, email, six answers, score, risk profile and assessment date are used to prepare this assessment.</p><h3>Saving your results</h3><p>After you acknowledge your results and choose to continue, the connected profiler sends your assessment through its server to Ideas2Invest's Google Sheet, in the Latest Risk Profiling tab. Consent and acknowledgement are required. The save status confirms whether Google Sheets acknowledged the row; a pending or failed connection is not a confirmed save.</p><p>The profiler keeps your current responses in this tab's memory. Closing or reloading clears this tab, but does not delete records already saved in the Google Sheet or downloaded files. No automatic email is sent. Store Excel downloads securely.</p><h3>Your choices</h3><p>You can stop before confirming, edit your answers, or download a copy. Starting a new assessment clears this tab's current assessment; it does not remove previously saved Google Sheet rows.</p><p>For access, correction or deletion requests, contact <a href="mailto:info@ideas2invest.in">info@ideas2invest.in</a>. Google processes data used for Sheets and Apps Script. The site host receives normal request information, and Google Fonts receives font requests. The application uses no analytics or marketing trackers.</p>`);
+  dialog("Privacy", `<p>Your name, email, six answers, score, risk profile and assessment date are used to prepare this assessment.</p><h3>Saving your results</h3><p>After you acknowledge your results and choose to continue, the connected profiler sends your assessment through its server to Ideas2Invest's Google Sheet, in the ${esc(SHEETS_TAB_NAME)} tab. Consent and acknowledgement are required. The save status confirms whether Google Sheets acknowledged the row; a pending or failed connection is not a confirmed save.</p><p>The profiler keeps your current responses in this tab's memory. Closing or reloading clears this tab, but does not delete records already saved in the Google Sheet or downloaded files. No automatic email is sent. Store Excel downloads securely.</p><h3>Your choices</h3><p>You can stop before confirming, edit your answers, or download a copy. Starting a new assessment clears this tab's current assessment; it does not remove previously saved Google Sheet rows.</p><p>For access, correction or deletion requests, contact <a href="mailto:info@ideas2invest.in">info@ideas2invest.in</a>. Google processes data used for Sheets and Apps Script. The site host receives normal request information, and Google Fonts receives font requests. The application uses no analytics or marketing trackers.</p>`);
 }
 const catalogueTemplate = [
   {

@@ -1,8 +1,6 @@
 # Connect the risk profiler to Google Sheets
 
-Destination: the supplied spreadsheet, tab **Latest Risk Profiling**.
-
-The owner completed authorization and deployment. A signed read-only probe confirmed the destination and all 13 headers. An actual client append still needs its Saved confirmation. The steps below document setup for future maintenance.
+New assessments go to the **Risk Profiling as on onboarding** tab in the supplied spreadsheet. For an existing web app deployment, follow the tab switch steps below.
 
 ## One-time owner setup
 
@@ -10,7 +8,7 @@ The owner completed authorization and deployment. A signed read-only probe confi
 2. Paste the contents of `Code.gs` from this folder into the script editor, replacing only the default starter code. If the project already contains your own scripts, add this in a new script file and resolve any existing `doGet`/`doPost` functions before deploying.
 3. Open **Project Settings > Script properties** and add `RISK_PROFILER_SECRET`. Its value is the text after `=` in the local, ignored file `.local/google-sheets.env` in the profiler project. Do not paste this secret into chat, put it in the website's JavaScript, or include it in the source repository.
 4. Select and run **setupRiskProfiler** once. Complete Google's authorization as the spreadsheet owner.
-5. The setup checks the first 13 headers. It adds one **Assessment ID** column after the existing columns if absent (normally column N) and hides it to keep it out of the visible sheet. The ID still prevents duplicate rows after retries. Setup also formats the two date columns as **DD/MM/YY** and replaces existing email values with the masked form, e.g. `ja*****@gmail.com`. Other existing fields are retained. Email formulas cause setup to stop before masking, so they can be reviewed. If header validation fails, provide that message for mapping rather than renaming or deleting columns.
+5. Setup checks the 16 headers in A–P and adds a hidden **Assessment ID** column after the last used column if needed (normally Q). The ID prevents duplicate rows after retries. If header validation fails, the error identifies the column that needs mapping.
 6. Choose **Deploy > New deployment > Web app**. Set **Execute as: Me** and **Who has access: Anyone**. The web endpoint validates a signed request before accessing the sheet; the spreadsheet itself should remain private. If your Workspace organization disallows this deployment mode, stop and tell us so an approved alternative can be used.
 7. Copy the **Web app URL** ending in `/exec` and send that URL in chat. Do not send the signing secret. The URL will be configured as a server-side setting and the connection checked before reporting it as live.
 
@@ -18,38 +16,43 @@ Google may present its own authorization or app-review screens; the owner must c
 
 ## Expected headers
 
-Columns A-M match the Google Sheet headers supplied by the owner, in order:
-
-1. SNO
-2. FULL NAME
-3. On Boarding Date
-4. Risk Profiling Date
-5. EMAIL ID
-6. Q1. Age Group
-7. Q2.What best describes your income levels?
-8. Q3.Investment Horizon
-9. Q4.Reaction to 20% Portfolio Fall
-10. Q5.Your investment knowledge is best described as
-11. Q6. If you receive a lump sum amount of money. How would you invest it?
-12. SCORE
-13. Profile
+| Column | Header |
+| --- | --- |
+| A | S. No. |
+| B | FULL NAME |
+| C | Age as on Onboarding |
+| D | On Boarding Date |
+| E | Risk Profiling Date |
+| F | EMAIL ID |
+| G | Q1. Age Group |
+| H | Q2.What best describes your income levels? |
+| I | Q3.Investment Horizon |
+| J | Q4.Reaction to 20% Portfolio Fall |
+| K | Q5.Your investment knowledge is best described as |
+| L | Q6. If you receive a lump sum amount of money. How would you invest it? |
+| M | SCORE |
+| N | Profile |
+| O | Last risk profiling date |
+| P | Status |
 
 The script ignores case, spaces and punctuation when comparing these headers. Different names or order require an explicit mapping update after inspection. This mapping uses the owner's pasted headers; direct inspection of the live sheet is still pending.
 
 ## What gets saved
 
-After six answers, the client reviews the result, acknowledges it, and clicks **View suggested categories**. That click initiates saving. The 13 fields are appended as one row along with a hidden Assessment ID. **Risk Profiling Date (D)** uses the completion day in Asia/Kolkata and displays as **DD/MM/YY**, e.g. `30/11/26`. **On Boarding Date (C)** is left blank because the profiler does not collect it, but also uses that date format when a date is entered. **EMAIL ID (E)** stores at most the first two characters, five asterisks and the full domain. It does not store the complete email in this tab. A retry with the same ID returns the existing row; different answers under that ID are rejected. Hiding an ID is a display preference; editors can unhide it.
+After six answers, the client reviews the result, acknowledges it, and clicks **View suggested categories**. That click appends one row with a hidden Assessment ID. **Risk Profiling Date (E)** uses the completion day in Asia/Kolkata. Both date columns D and E display as **DD/MM/YY**. The profiler writes a masked **EMAIL ID (F)** containing at most the first two characters, five asterisks and the full domain.
 
-## Apply the date, email and hidden-ID update
+The profiler leaves **Age as on Onboarding (C)**, **On Boarding Date (D)**, **Last risk profiling date (O)** and **Status (P)** blank for staff. The selected age group goes in G. A retry with the same ID returns the existing row even after staff fill those four fields. The script rejects a retry with different assessment answers.
+
+## Switch the existing deployment to the onboarding tab
 
 1. Replace the profiler code in Apps Script with the latest generated `Code.gs`, then save. Keep the existing Script properties.
-2. Run `setupRiskProfiler`. This masks existing email entries, formats dates and hides the ID column. The masked email cells no longer retain the original complete email values.
+2. Run `setupRiskProfiler` to verify the onboarding tab’s headers and set up the hidden Assessment ID column. Email masking and date formatting apply when the profiler appends a row.
 3. Choose **Deploy > Manage deployments**, select the current web app, click **Edit** (pencil), choose **New version**, and click **Deploy**. This retains the same `/exec` URL, so no connection setting needs changing.
-4. New completed assessments will use the new output. A connection probe alone does not apply the migration or verify formatting.
+4. Deploy the matching profiler app update and check that `/api/google-sheets/status` returns `ready` for **Risk Profiling as on onboarding**. New acknowledged assessments will save to that tab.
 
 The page shows **Saved** only after the Google endpoint acknowledges the matching ID and row. A failed, timed-out or unavailable connection leaves Excel download available and does not pretend the data was saved.
 
-The Excel export retains the original template's 12 columns and its detailed report includes consent/acknowledgement timestamps and methodology. The Google tab uses the owner's 13-column layout plus the technical Assessment ID; it does not create a separately certified compliance record.
+The Excel export uses the original template's 12 columns. Its detailed report includes consent and acknowledgement timestamps and the methodology version.
 
 ## Server configuration
 

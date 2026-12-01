@@ -36,9 +36,11 @@ The standalone Vercel client form accepts public submissions; Google requests ar
 ## Verify the new deployment
 
 1. Visit `/` and check the questionnaire opens.
-2. Visit `/api/google-sheets/status` on the same domain. It should return JSON with `status: ready` once all environment values are set. Missing settings are reported honestly.
+2. Visit `/api/google-sheets/status` on the same domain. A working connection returns `status: ready` and `sheetName: Risk Profiling as on onboarding`.
 3. Complete an assessment and look for the Saved confirmation and its row in the Google tab. Do not treat successful deployment or a ready probe as proof of a completed append.
 
-The latest date/email/hidden-ID changes also require publishing the updated Apps Script version described in [the sheet setup guide](google-sheets/SETUP.md).
+The onboarding tab change also requires publishing the matching Apps Script version. Follow [the sheet setup guide](google-sheets/SETUP.md#switch-the-existing-deployment-to-the-onboarding-tab).
+
+The older message “The Google connection secret needs to be checked” also appears when the app and Apps Script request different tabs. Publish the current source to Vercel and a new version of the existing Apps Script deployment. Check that `SHEETS_WEB_APP_URL` uses that deployment's `/exec` URL. If both versions are current and Google still rejects a signed request, compare Vercel's `SHEETS_SIGNING_SECRET` with the Apps Script property `RISK_PROFILER_SECRET` privately.
 
 References: [Vercel build configuration](https://vercel.com/docs/project-configuration/vercel-json#outputdirectory), [Node.js functions](https://vercel.com/docs/functions/runtimes/node-js).

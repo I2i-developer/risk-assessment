@@ -1,0 +1,142 @@
+{
+  ".openai/hosting.json": {
+    "mtime": 1796038292.0,
+    "ast_hash": "9b54bb371a40649d57f84369c753992a",
+    "semantic_hash": ""
+  },
+  "api/google-sheets/assessments.js": {
+    "mtime": 1796038292.0,
+    "ast_hash": "50c9950f564d3aa6adb7502668682ebb",
+    "semantic_hash": ""
+  },
+  "api/google-sheets/status.js": {
+    "mtime": 1796038292.0,
+    "ast_hash": "50c9950f564d3aa6adb7502668682ebb",
+    "semantic_hash": ""
+  },
+  "package.json": {
+    "mtime": 1796038292.0,
+    "ast_hash": "0cb292c759125a57d28c9af66ee399ac",
+    "semantic_hash": ""
+  },
+  "scripts/build-apps-script.mjs": {
+    "mtime": 1796100243.487087,
+    "ast_hash": "7a71bd58ce23f41527576992dd93cb8b",
+    "semantic_hash": ""
+  },
+  "scripts/build-vercel.mjs": {
+    "mtime": 1796038292.0,
+    "ast_hash": "b38824df636d1d5693fac6f1fa8a45f1",
+    "semantic_hash": ""
+  },
+  "scripts/build.mjs": {
+    "mtime": 1796038292.0,
+    "ast_hash": "81d4254a46ebf24789844b9b04f3365c",
+    "semantic_hash": ""
+  },
+  "scripts/check-worker.mjs": {
+    "mtime": 1796038292.0,
+    "ast_hash": "cfcf1ae66acde35f1e4d326e12187b8d",
+    "semantic_hash": ""
+  },
+  "server/local-sheets.js": {
+    "mtime": 1796038292.0,
+    "ast_hash": "fe8d19c97182a6fd6804568af90f020a",
+    "semantic_hash": ""
+  },
+  "server/sheets-api.js": {
+    "mtime": 1796057417.3947437,
+    "ast_hash": "9a739cb9fd24d1b929f06ac347a10bcb",
+    "semantic_hash": ""
+  },
+  "server/vercel-sheets.js": {
+    "mtime": 1796038292.0,
+    "ast_hash": "58c5c4a2e42eaf83fc4417201bd97f03",
+    "semantic_hash": ""
+  },
+  "src/export.js": {
+    "mtime": 1796038292.0,
+    "ast_hash": "e45f84f7698d39aa58ab4dac9c32127f",
+    "semantic_hash": ""
+  },
+  "src/main.js": {
+    "mtime": 1796057417.4376905,
+    "ast_hash": "eb39bd469cb78977d4b72f51cc23f7e6",
+    "semantic_hash": ""
+  },
+  "src/model.js": {
+    "mtime": 1796057417.3468442,
+    "ast_hash": "0e58ce78dfb49438122974b056ee269a",
+    "semantic_hash": ""
+  },
+  "src/sheets.js": {
+    "mtime": 1796038292.0,
+    "ast_hash": "c42feca872b83d1ce0445a9e0f0c9480",
+    "semantic_hash": ""
+  },
+  "tests/flow.test.js": {
+    "mtime": 1796041374.6408515,
+    "ast_hash": "b309ba712c08ccd4f3ca590896fc2b8b",
+    "semantic_hash": ""
+  },
+  "tests/local-sheets.test.js": {
+    "mtime": 1796038292.0,
+    "ast_hash": "4fb459c544aed84d35b97b9e1d71720a",
+    "semantic_hash": ""
+  },
+  "tests/model.test.js": {
+    "mtime": 1796038292.0,
+    "ast_hash": "716b12ca77bf376c3de610235fb7d444",
+    "semantic_hash": ""
+  },
+  "tests/sheets.test.js": {
+    "mtime": 1796100332.5876102,
+    "ast_hash": "9995ee3df073a2fdc4d499dc7f6cc1b4",
+    "semantic_hash": ""
+  },
+  "tests/vercel.test.js": {
+    "mtime": 1796038292.0,
+    "ast_hash": "a1f24e30350f63bbd1b6da6cb52b92b6",
+    "semantic_hash": ""
+  },
+  "vercel.json": {
+    "mtime": 1796038292.0,
+    "ast_hash": "3eec8b2e2a0a9bb77e58748c05dff241",
+    "semantic_hash": ""
+  },
+  "vite.config.js": {
+    "mtime": 1796038292.0,
+    "ast_hash": "1b2a73493a5a949201769e4035419385",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1796100332.571759,
+    "ast_hash": "696f9b3016020061fc1e0ff4af0f9350",
+    "semantic_hash": ""
+  },
+  "index.html": {
+    "mtime": 1796044220.609258,
+    "ast_hash": "ca9a36bb43f184a8ed828322fb66a9b1",
+    "semantic_hash": ""
+  },
+  "integrations/VERCEL.md": {
+    "mtime": 1796057417.463344,
+    "ast_hash": "9dfeaadcf11f053346c5efbcfe0cb492",
+    "semantic_hash": ""
+  },
+  "integrations/google-sheets/SETUP.md": {
+    "mtime": 1796100332.5677416,
+    "ast_hash": "7089b00706cd2eb3a1c2a2ce2fc90573",
+    "semantic_hash": ""
+  },
+  "public/favicon.svg": {
+    "mtime": 1796038292.0,
+    "ast_hash": "4680262c12876bad48de05b36fad00d2",
+    "semantic_hash": ""
+  },
+  "public/ideas2invest-logo.png": {
+    "mtime": 1796038292.0,
+    "ast_hash": "7966a6d975b4f3fd9dd92f52ec365a32",
+    "semantic_hash": ""
+  }
+}

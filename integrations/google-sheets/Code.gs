@@ -1,10 +1,11 @@
 // Generated from the profiler scoring guide. Contains no secret.
 var I2I_CONFIG = {
   "spreadsheetId": "1QeDRr1ZvtopKCCvuMf1oeJ33KWEAU3g0ByRYgdNifQ8",
-  "sheetName": "Latest Risk Profiling",
+  "sheetName": "Risk Profiling as on onboarding",
   "headers": [
-    "SNO",
+    "S. No.",
     "FULL NAME",
+    "Age as on Onboarding",
     "On Boarding Date",
     "Risk Profiling Date",
     "EMAIL ID",
@@ -15,11 +16,19 @@ var I2I_CONFIG = {
     "Q5.Your investment knowledge is best described as",
     "Q6. If you receive a lump sum amount of money. How would you invest it?",
     "SCORE",
-    "Profile"
+    "Profile",
+    "Last risk profiling date",
+    "Status"
   ],
-  "onboardingColumn": 3,
-  "riskDateColumn": 4,
-  "emailColumn": 5,
+  "onboardingColumn": 4,
+  "riskDateColumn": 5,
+  "emailColumn": 6,
+  "staffColumns": [
+    3,
+    4,
+    15,
+    16
+  ],
   "questions": [
     [
       {
@@ -212,7 +221,7 @@ function setupRiskProfiler() {
     if (sheet.getMaxColumns() < idColumn) sheet.insertColumnsAfter(sheet.getMaxColumns(), idColumn - sheet.getMaxColumns());
     sheet.getRange(1, idColumn).setValue('Assessment ID');
   }
-  i2iApplyDisplay_(sheet, idColumn);
+  sheet.hideColumns(idColumn);
   SpreadsheetApp.flush();
   console.log(JSON.stringify({status:'ready', spreadsheetId:I2I_CONFIG.spreadsheetId, sheetName:I2I_CONFIG.sheetName, assessmentIdColumn:idColumn}));
   } finally { lock.releaseLock(); }
@@ -234,7 +243,7 @@ function doPost(e) {
       .map(function(b) { return ('0' + ((b + 256) % 256).toString(16)).slice(-2); }).join('');
     if (!i2iEqual_(expected, outer.signature)) return i2iJson_({status:'error',code:'UNAUTHORIZED'});
     var payload = JSON.parse(outer.payload);
-    if (!payload.destination || payload.destination.spreadsheetId !== I2I_CONFIG.spreadsheetId || payload.destination.sheetName !== I2I_CONFIG.sheetName) return i2iJson_({status:'error',code:'UNAUTHORIZED'});
+    if (!payload.destination || payload.destination.spreadsheetId !== I2I_CONFIG.spreadsheetId || payload.destination.sheetName !== I2I_CONFIG.sheetName) return i2iJson_({status:'error',code:'DESTINATION_MISMATCH'});
     if (payload.action !== 'append' && payload.action !== 'probe') return i2iJson_({status:'error',code:'INVALID_REQUEST'});
     var sheet = i2iSheet_();
     i2iCheckHeaders_(sheet);
@@ -253,8 +262,8 @@ function doPost(e) {
         var prior = sheet.getRange(match.getRow(), 1, 1, I2I_CONFIG.headers.length).getValues()[0];
         var expectedValues = i2iRow_(record, prior[0], idColumn).slice(0, I2I_CONFIG.headers.length);
         var same = prior.every(function(value, i) {
-          // The distributor may fill onboarding dates later; they are not assessment data.
-          if (i === I2I_CONFIG.onboardingColumn - 1) return true;
+          // The distributor can fill these columns after the assessment is saved.
+          if (I2I_CONFIG.staffColumns.includes(i + 1)) return true;
           if (i === I2I_CONFIG.riskDateColumn - 1 && value instanceof Date) return Utilities.formatDate(value, sheet.getParent().getSpreadsheetTimeZone(), 'yyyy-MM-dd') === record.assessedDate;
           // Accept an earlier full-email row without creating a second assessment.
           if (i === I2I_CONFIG.emailColumn - 1) {
@@ -337,24 +346,9 @@ function i2iMaskEmail_(value) {
   if (/^.{1,2}\*{5}$/u.test(local)) return email;
   return Array.from(local).slice(0, 2).join('') + '*****' + email.slice(at);
 }
-function i2iApplyDisplay_(sheet, idColumn) {
-  var count = sheet.getLastRow() - 1;
-  if (count > 0) {
-    var emails = sheet.getRange(2, I2I_CONFIG.emailColumn, count, 1);
-    var values = emails.getValues();
-    var formulas = emails.getFormulas();
-    if (formulas.some(function(row) { return !!row[0]; })) throw new Error('Email column contains formulas. Contact Ideas2Invest before masking these cells.');
-    // Change only email cells that need masking; preserve all other row fields.
-    values.forEach(function(row, i) {
-      var masked = i2iMaskEmail_(row[0]);
-      if (masked !== row[0]) sheet.getRange(i + 2, I2I_CONFIG.emailColumn).setValue(i2iCell_(masked));
-    });
-    sheet.getRange(2, I2I_CONFIG.onboardingColumn, count, 2).setNumberFormat('dd/MM/yy');
-  }
-  sheet.hideColumns(idColumn);
-}
 function i2iRow_(r, serial, width) {
-  var row = [serial, r.client.name, '', r.dateSerial, i2iMaskEmail_(r.client.email)].concat(r.questionAnswers, [r.score, r.profile]);
+  var row = [serial, r.client.name, '', '', r.dateSerial, i2iMaskEmail_(r.client.email)]
+    .concat(r.questionAnswers, [r.score, r.profile, '', '']);
   while (row.length < width) row.push('');
   row[width - 1] = r.id;
   return row.map(i2iCell_);

@@ -1,8 +1,8 @@
-import { evaluate, indiaDate, excelDate, answerText, VERSION } from '../src/model.js';
+import { evaluate, indiaDate, excelDate, answerText, VERSION, SHEETS_TAB_NAME } from '../src/model.js';
 
 export const DESTINATION = Object.freeze({
   spreadsheetId: '1QeDRr1ZvtopKCCvuMf1oeJ33KWEAU3g0ByRYgdNifQ8',
-  sheetName: 'Latest Risk Profiling',
+  sheetName: SHEETS_TAB_NAME,
 });
 const MAX_BYTES = 12000;
 const encoder = new TextEncoder();
@@ -53,7 +53,8 @@ export async function invokeSheet(env, payload, fetcher = fetch) {
   try { result = await response.json(); } catch { throw new Error('The Google connection did not return a valid response.'); }
   if (!response.ok || result?.status !== 'success') {
     const messages = {
-      UNAUTHORIZED: 'The Google connection secret needs to be checked.',
+      UNAUTHORIZED: 'Google rejected the signed request. Check that the app and Apps Script deployments match, then verify the signing secret.',
+      DESTINATION_MISMATCH: 'The app and Apps Script target different Google Sheets destinations. Deploy matching versions of both.',
       SCHEMA_MISMATCH: 'The destination column headers need to be checked by Ideas2Invest.',
       SETUP_REQUIRED: 'Run setupRiskProfiler in the Google Apps Script project first.',
       CONFLICT: 'This assessment ID was already saved with different answers. Contact Ideas2Invest.',
@@ -74,7 +75,7 @@ export async function handleSheetsApi(request, env, fetcher = fetch, { requireSi
     try {
       await invokeSheet(env, { action: 'probe' }, fetcher);
       return json({ status: 'ready', sheetName: DESTINATION.sheetName });
-    } catch (error) { return json({ status: 'unavailable', message: error.message }, 503); }
+    } catch (error) { return json({ status: 'unavailable', sheetName: DESTINATION.sheetName, message: error.message }, 503); }
   }
   if (request.method !== 'POST') return json({ status: 'error', message: 'Method not allowed.' }, 405);
   const expectedOrigin = env.SITE_ORIGIN || new URL(request.url).origin;

@@ -20,8 +20,8 @@
     "semantic_hash": ""
   },
   "scripts/build-apps-script.mjs": {
-    "mtime": 1796038292.0,
-    "ast_hash": "1febc3639d7c5d2afe6033dddc94360b",
+    "mtime": 1796100243.487087,
+    "ast_hash": "7a71bd58ce23f41527576992dd93cb8b",
     "semantic_hash": ""
   },
   "scripts/build-vercel.mjs": {
@@ -45,8 +45,8 @@
     "semantic_hash": ""
   },
   "server/sheets-api.js": {
-    "mtime": 1796038292.0,
-    "ast_hash": "72f61ba07d3b00fe8d7edf47f3501a73",
+    "mtime": 1796100757.8228405,
+    "ast_hash": "59b99262e57454a904a4eaaf3fe9df6c",
     "semantic_hash": ""
   },
   "server/vercel-sheets.js": {
@@ -60,13 +60,13 @@
     "semantic_hash": ""
   },
   "src/main.js": {
-    "mtime": 1796041327.7270958,
-    "ast_hash": "ff959e906aa0aeda83c8656ce730c309",
+    "mtime": 1796057417.4376905,
+    "ast_hash": "eb39bd469cb78977d4b72f51cc23f7e6",
     "semantic_hash": ""
   },
   "src/model.js": {
-    "mtime": 1796041982.6248019,
-    "ast_hash": "462d472f38c2a40a03abae46321d5e3b",
+    "mtime": 1796057417.3468442,
+    "ast_hash": "0e58ce78dfb49438122974b056ee269a",
     "semantic_hash": ""
   },
   "src/sheets.js": {
@@ -90,8 +90,8 @@
     "semantic_hash": ""
   },
   "tests/sheets.test.js": {
-    "mtime": 1796042017.078663,
-    "ast_hash": "cecd1550f8df5b7e1b7eb97b536c832e",
+    "mtime": 1796100757.8323762,
+    "ast_hash": "97f00cc2dd45decf97a01beaee061f07",
     "semantic_hash": ""
   },
   "tests/vercel.test.js": {
@@ -110,8 +110,8 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796038292.0,
-    "ast_hash": "07d6d05033effa9b1696b7f267827409",
+    "mtime": 1796100332.571759,
+    "ast_hash": "696f9b3016020061fc1e0ff4af0f9350",
     "semantic_hash": ""
   },
   "index.html": {
@@ -120,13 +120,13 @@
     "semantic_hash": ""
   },
   "integrations/VERCEL.md": {
-    "mtime": 1796038292.0,
-    "ast_hash": "ab85a1211701fe422de7a06fe7cb685f",
+    "mtime": 1796100757.8610985,
+    "ast_hash": "7cdd9fc61dab6ecc34128b4b27aa6ff2",
     "semantic_hash": ""
   },
   "integrations/google-sheets/SETUP.md": {
-    "mtime": 1796038292.0,
-    "ast_hash": "c672e8074686725f7ff8d773ec5499a7",
+    "mtime": 1796100332.5677416,
+    "ast_hash": "7089b00706cd2eb3a1c2a2ce2fc90573",
     "semantic_hash": ""
   },
   "public/favicon.svg": {

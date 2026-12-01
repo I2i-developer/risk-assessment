@@ -64,6 +64,7 @@ export const QUESTIONS = [
     ],
   },
 ];
+export const SHEETS_TAB_NAME = 'Risk Profiling as on onboarding';
 export const HEADERS = ['SNO','FULL NAME','DATE','EMAIL ID',...QUESTIONS.map(q=>q.exportHeader),'SCORE','Profile'];
 export const RISK_LEVELS = ['Low','Low to Moderate','Moderate','Moderately High','High','Very High'];
 export const SOURCES = [
